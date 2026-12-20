@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azië Topoquiz</title>
+<meta name="claude:search" content="Oefenquiz topografie van Azië met een interactieve kaart. Je leert en oefent 21 landen, 16 steden, gebieden zoals Siberië, de Gobi en de Himalaya en wateren zoals de Kaspische Zee en de Chang Jiang. Vier spelvormen: leren, aanwijzen op de kaart, herkennen met meerkeuze en de naam typen. Lijkt op een schooltopo-overhoring.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap">
+<style>
+/* Zelfde opzet als de Afrika-quiz: kaart links, opgavenpaneel rechts; stapelt op telefoon. */
+:root{
+  --bg:#eaf3f6; --paper:#ffffff; --paper-2:#f3f7f9; --fg:#1b2b33; --muted:#5d7079; --line:#cfdde3;
+  --ocean:#cfe6ee; --land:#f6efdf; --land-off:#e6e1d4; --land-hover:#ffe9a8; --land-stroke:#ffffff; --context:#dfe7ea;
+  --river:#2b7fc2; --water-lbl:#1f5f93; --mtn:#8a4b2a; --marker:#d93a3a;
+  --r-mo:#f2c572; --r-zuid:#f0a0a0; --r-zo:#8fcf8a; --r-oost:#7dc8c4; --r-rus:#b7a9e6;
+  --accent:#e8792b; --accent-ink:#ffffff; --good:#2f9e6b; --good-soft:#d7f2e4; --bad:#d9474f; --bad-soft:#fbdcdc; --focus:#1f7fd1;
+  --font-display:"Baloo 2","Nunito Sans",system-ui,sans-serif; --font-body:"Nunito Sans",system-ui,sans-serif;
+  --shadow:0 2px 10px rgba(27,43,51,.08);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1e26; --paper:#172a34; --paper-2:#1d3340; --fg:#eaf2f5; --muted:#9db0b9; --line:#2d4652;
+    --ocean:#15303c; --land:#3b4f58; --land-off:#2a3a42; --land-hover:#8a6a26; --land-stroke:#0f1e26; --context:#223640;
+    --river:#5fb0f5; --water-lbl:#9fd0ff; --mtn:#e0a37a; --marker:#ff6b6b;
+    --r-mo:#9a7a3a; --r-zuid:#a05c5c; --r-zo:#4f8a4b; --r-oost:#3f8683; --r-rus:#6f62a3;
+    --accent:#f08a3c; --accent-ink:#1b1208; --good:#4cc08a; --good-soft:#1f4a38; --bad:#ef6b72; --bad-soft:#5a2a2e; --focus:#5fb0f5;
+    --shadow:0 2px 10px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0f1e26; --paper:#172a34; --paper-2:#1d3340; --fg:#eaf2f5; --muted:#9db0b9; --line:#2d4652;
+    --ocean:#15303c; --land:#3b4f58; --land-off:#2a3a42; --land-hover:#8a6a26; --land-stroke:#0f1e26; --context:#223640;
+    --river:#5fb0f5; --water-lbl:#9fd0ff; --mtn:#e0a37a; --marker:#ff6b6b;
+    --r-mo:#9a7a3a; --r-zuid:#a05c5c; --r-zo:#4f8a4b; --r-oost:#3f8683; --r-rus:#6f62a3;
+    --accent:#f08a3c; --accent-ink:#1b1208; --good:#4cc08a; --good-soft:#1f4a38; --bad:#ef6b72; --bad-soft:#5a2a2e; --focus:#5fb0f5;
+    --shadow:0 2px 10px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:14px 28px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,3vw,2rem);margin:0;letter-spacing:-.01em}
+h1 span{color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:.95rem}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tab:hover:not([aria-selected="true"]){background:var(--paper-2)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)} .main.quizzing .panel{order:-1}
+  .mapcard .legend{position:static;flex-direction:row;flex-wrap:wrap;gap:4px 12px;background:var(--paper);border-radius:0;padding:8px 12px;font-size:.74rem}}
+
+.mapcard{background:var(--ocean);border-radius:18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.mapcard svg{display:block;width:100%;height:auto;max-height:84vh;touch-action:pan-y pinch-zoom;cursor:default}
+.mapcard svg.zoomed{touch-action:none;cursor:grab}
+.mapcard svg.dragging{cursor:grabbing}
+.ctx{fill:var(--context);stroke:var(--land-stroke);stroke-width:.4}
+/* landen */
+.land{fill:var(--land);stroke:var(--land-stroke);stroke-width:.6;stroke-linejoin:round;pointer-events:none;transition:fill .15s}
+.land.off{fill:var(--land-off)}
+.learn[data-layer="land"] .land.mo{fill:var(--r-mo)} .learn[data-layer="land"] .land.zuid{fill:var(--r-zuid)} .learn[data-layer="land"] .land.zo{fill:var(--r-zo)} .learn[data-layer="land"] .land.oost{fill:var(--r-oost)} .learn[data-layer="land"] .land.rus{fill:var(--r-rus)}
+.mapcard .land.off{fill:var(--land-off)}
+.mapcard[data-hits~="land"] .land{pointer-events:auto;cursor:pointer}
+.mapcard[data-hits~="land"] .land:not(.off):hover{fill:var(--land-hover)}
+.sring{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 2;pointer-events:none}
+.sring-hit{fill:transparent;pointer-events:none}
+.mapcard[data-hits~="land"] .sring-hit{pointer-events:auto;cursor:pointer}
+/* zeeën: onzichtbaar klikvlak onder het land */
+.sea{fill:transparent;stroke:none;pointer-events:none}
+.sea.lake{fill:var(--ocean)}
+/* gebieden, met arcering zoals op het werkblad */
+.geb{stroke:none;pointer-events:none;transition:opacity .15s}
+.geb.me{fill:url(#pME)} .geb.sib{fill:url(#pSIB)} .geb.gobi{fill:url(#pGOBI)} .geb.tib{fill:#ee8a5c;opacity:.55}
+.isl{fill:#c9a14a;stroke:var(--land-stroke);stroke-width:.4;pointer-events:none}
+.isl-hit{fill:transparent;stroke:transparent;stroke-width:12;stroke-linejoin:round;pointer-events:none}
+.ring{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 2;pointer-events:none}
+/* in de landenlaag zijn de gebieden weg, zodat je de landen goed ziet */
+.mapcard[data-layer="land"] .geb,.mapcard[data-layer="land"] .isl,.mapcard[data-layer="land"] .ring{display:none}
+.mapcard[data-layer="geb"] .plc,.mapcard[data-layer="geb"] .sring{opacity:.35}
+.mtn path{fill:var(--mtn);stroke:var(--paper);stroke-width:.6}
+.mapcard[data-layer="land"] .mtn path{opacity:.45}
+.mtn-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.river{fill:none;stroke:var(--river);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.river-hit{fill:none;stroke:transparent;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pt{fill:var(--river);stroke:#fff;stroke-width:1.2;pointer-events:none}
+.pt-hit{fill:transparent;pointer-events:none}
+.plc{fill:var(--marker);stroke:#fff;stroke-width:1.1;pointer-events:none}
+.plc-hit{fill:transparent;pointer-events:none}
+.mapcard[data-hits~="plaats"] .plc-hit{pointer-events:auto;cursor:pointer}
+.mapcard[data-hits~="geb"] .sea,.mapcard[data-hits~="geb"] .geb,.mapcard[data-hits~="geb"] .isl-hit,.mapcard[data-hits~="geb"] .mtn-hit,.mapcard[data-hits~="geb"] .river-hit,.mapcard[data-hits~="geb"] .pt-hit{pointer-events:auto;cursor:pointer}
+.mapcard[data-hits~="geb"] .geb:hover{opacity:.75}
+.mapcard[data-hits~="geb"] .geb.tib:hover{opacity:.4}
+.mapcard[data-hits~="geb"] .sea:hover{fill:rgba(255,255,255,.22)}
+.isl-hit:hover + .isl{fill:#e0b85c}
+.river-hit:hover + .river{stroke-width:3.2}
+.mtn-hit:hover + .mtn path{fill:#b9683d}
+.pt-hit:hover + .pt,.plc-hit:hover + .plc{stroke-width:2.4}
+/* doel / goed / fout */
+.land.target,.geb.target,.isl.target,.pt.target,.plc.target{fill:var(--accent)!important;opacity:1!important;animation:pulse 1.2s ease-in-out infinite}
+.mtn.target path{fill:var(--accent);opacity:1;animation:pulse 1.2s ease-in-out infinite}
+.sea.target{fill:var(--accent)!important;opacity:.8;animation:pulsesea 1.2s ease-in-out infinite}
+.river.target{stroke:var(--accent)!important;stroke-width:4.5;animation:pulse 1.2s ease-in-out infinite}
+.land.good,.geb.good,.isl.good,.pt.good,.plc.good{fill:var(--good)!important;opacity:.9!important} .mtn.good path{fill:var(--good);opacity:1} .sea.good{fill:var(--good)!important;opacity:.6} .river.good{stroke:var(--good)!important;stroke-width:4.5}
+.land.bad,.geb.bad,.isl.bad,.pt.bad,.plc.bad{fill:var(--bad)!important;opacity:.85!important} .mtn.bad path{fill:var(--bad);opacity:1} .sea.bad{fill:var(--bad)!important;opacity:.5} .river.bad{stroke:var(--bad)!important;stroke-width:4.5}
+.land.picked,.geb.picked,.isl.picked{fill:#ffd45c!important;opacity:.95!important} .mtn.picked path{fill:#f2b400} .sea.picked{fill:#ffd45c!important;opacity:.55} .river.picked{stroke:#f2b400!important;stroke-width:4} .pt.picked,.plc.picked{fill:#f2b400}
+.plc.target,.plc.good,.plc.bad,.plc.picked{opacity:1!important}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes pulsesea{0%,100%{opacity:.8}50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.target,.target path{animation:none!important}}
+/* labels */
+.lbl{font-family:var(--font-body);font-size:9.5px;font-weight:800;fill:var(--fg);pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:2.6px;stroke-linejoin:round}
+.lbl.small{font-size:8px}
+.lbl.water{fill:var(--water-lbl);font-style:italic;stroke:var(--ocean)}
+.lbl.plaats{fill:var(--marker);font-size:8px;text-anchor:start}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:800;font-size:1.1rem;line-height:1;box-shadow:var(--shadow)}
+.zoom button:hover{background:var(--paper-2)}
+.tip{position:absolute;left:12px;bottom:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700;font-size:.95rem;box-shadow:var(--shadow);pointer-events:none;max-width:70%}
+.tip small{display:block;font-weight:400;color:var(--muted)}
+.legend{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:4px;background:color-mix(in srgb,var(--paper) 85%,transparent);border-radius:10px;padding:8px 10px;font-size:.78rem;font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dot{border-radius:50%;background:var(--marker);width:10px;height:10px}
+.legend i.line{height:3px;background:var(--river);width:14px;vertical-align:2px}
+.legend i.tri{width:0;height:0;border-radius:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--mtn)}
+.legend i.dia{width:9px;height:9px;background:var(--river);transform:rotate(45deg);border-radius:1px;margin-left:2px}
+.legend i.ring{border:1.5px dashed var(--muted);border-radius:50%}
+
+.panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--paper);border-radius:16px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-family:var(--font-display);font-size:1.15rem;margin:0;font-weight:700}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 4px}
+.question{font-family:var(--font-display);font-size:1.7rem;font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+.question .hint{display:block;font-family:var(--font-body);font-weight:400;font-size:.95rem;color:var(--muted);margin-top:4px}
+.kind{display:inline-block;font-size:.8rem;font-weight:700;color:var(--muted);background:var(--paper-2);border-radius:999px;padding:2px 9px;margin-bottom:6px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--paper-2);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{background:var(--good-soft);border-color:var(--good)}
+.opt.bad{background:var(--bad-soft);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.typerow{display:flex;gap:8px;margin-top:12px}
+.typerow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;background:var(--paper-2);color:var(--fg)}
+.btn{border:none;border-radius:12px;padding:10px 14px;background:var(--accent);color:var(--accent-ink);font-weight:800;cursor:pointer}
+.btn.ghost{background:var(--paper-2);color:var(--fg);border:1.5px solid var(--line)}
+.feedback{margin-top:12px;border-radius:12px;padding:10px 12px;font-weight:700;min-height:44px}
+.feedback.good{background:var(--good-soft)} .feedback.bad{background:var(--bad-soft)}
+.feedback small{display:block;font-weight:400;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.score{font-variant-numeric:tabular-nums;font-weight:800;font-family:var(--font-display);font-size:1.1rem}
+.bar{height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:.8rem;font-weight:700;background:var(--paper-2);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--paper-2);border-radius:999px;padding:5px 11px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--paper);border-color:var(--fg)}
+.list{display:grid;gap:3px;max-height:48vh;overflow:auto;padding-right:4px}
+.list h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:10px 0 4px;position:sticky;top:0;background:var(--paper);padding:4px 0;z-index:1}
+.list h3:first-child{margin-top:0}
+.litem{display:flex;align-items:center;gap:8px;border:none;background:none;text-align:left;border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:600}
+.litem:hover,.litem.picked{background:var(--paper-2)}
+.litem small{color:var(--muted);font-weight:400;white-space:nowrap;margin-left:auto}
+.litem .n{width:22px;flex:none;color:var(--muted);font-weight:700;font-size:.85rem}
+.litem .m{width:9px;height:9px;border-radius:50%;flex:none;background:var(--line)}
+.litem .m.ok{background:var(--good)} .litem .m.half{background:var(--accent)}
+.mistakes{columns:2;column-gap:12px;font-weight:600;margin:6px 0 0;padding-left:18px}
+@media (max-width:420px){.mistakes{columns:1}}
+.note{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Azië <span>Topoquiz</span></h1>
+    <nav class="tabs" role="tablist" aria-label="Spelvorm">
+      <button class="tab" role="tab" data-mode="learn" aria-selected="true">Leren</button>
+      <button class="tab" role="tab" data-mode="point" aria-selected="false">Aanwijzen</button>
+      <button class="tab" role="tab" data-mode="choice" aria-selected="false">Herkennen</button>
+      <button class="tab" role="tab" data-mode="type" aria-selected="false">Typen</button>
+    </nav>
+  </header>
+
+  <div class="main">
+    <div class="mapcard" id="mapcard" data-hits="" data-layer="land">
+      <svg id="map" role="img" aria-label="Kaart van Azië">
+        <defs>
+          <pattern id="pSIB" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#e9a3b6"/><rect width="10" height="5" fill="#b8385c"/></pattern>
+          <pattern id="pME" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#f6cf55"/><rect width="5" height="10" fill="#f0a64a"/></pattern>
+          <pattern id="pGOBI" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#f3d27a"/><circle cx="4.5" cy="4.5" r="2" fill="#d98a5a"/></pattern>
+          <clipPath id="cSIB"><rect id="cSIBr" y="0"/></clipPath>
+          <clipPath id="cCHN"><path id="cCHNp"/></clipPath>
+          <clipPath id="cCM"><path id="cCMp"/></clipPath>
+        </defs>
+      </svg>
+      <div class="legend" id="legend"></div>
+      <div class="zoom">
+        <button type="button" id="zin" aria-label="Inzoomen">+</button>
+        <button type="button" id="zout" aria-label="Uitzoomen">−</button>
+        <button type="button" id="zreset" aria-label="Zoom herstellen" style="font-size:.8rem">⤢</button>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+
+    <aside class="panel">
+      <section class="card" id="setup" hidden>
+        <p class="eyebrow">Nieuwe ronde · wat oefenen?</p>
+        <div class="chips" id="poolchips" role="group" aria-label="Oefenstof">
+          <button class="chip" type="button" data-pool="alles" aria-pressed="true">Alles</button>
+          <button class="chip" type="button" data-pool="land" aria-pressed="false">Landen 1–21</button>
+          <button class="chip" type="button" data-pool="plaats" aria-pressed="false">Plaatsen a–p</button>
+          <button class="chip" type="button" data-pool="gebied" aria-pressed="false">Gebieden A–G</button>
+          <button class="chip" type="button" data-pool="water" aria-pressed="false">Wateren H–O</button>
+          <button class="chip" type="button" data-pool="weak" aria-pressed="false">Mijn lastige</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <span class="note">Aantal vragen:</span>
+          <div class="chips" id="countchips">
+            <button class="chip" type="button" data-count="10" aria-pressed="false">10</button>
+            <button class="chip" type="button" data-count="20" aria-pressed="true">20</button>
+            <button class="chip" type="button" data-count="all" aria-pressed="false">Alles</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" type="button" id="start">Start ronde</button>
+          <span class="note" id="setupnote"></span>
+        </div>
+      </section>
+
+      <section class="card" id="quiz" hidden>
+        <div class="row between">
+          <span class="pill" id="progress">Vraag 1 van 10</span>
+          <span class="score" id="score">0 goed</span>
+        </div>
+        <div class="bar" style="margin:8px 0 12px"><i id="roundbar"></i></div>
+        <p class="eyebrow" id="qlabel">Klik op de kaart</p>
+        <span class="kind" id="qkind"></span>
+        <p class="question" id="qtext"></p>
+        <div class="opts" id="opts" hidden></div>
+        <form class="typerow" id="typeform" hidden>
+          <input id="typein" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Typ de naam" aria-label="Naam">
+          <button class="btn" type="submit">Check</button>
+        </form>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" type="button" id="next" hidden>Volgende</button>
+          <button class="btn ghost" type="button" id="skip">Weet ik niet</button>
+          <button class="btn ghost" type="button" id="stop">Stop ronde</button>
+        </div>
+      </section>
+
+      <section class="card" id="result" hidden>
+        <p class="eyebrow">Ronde klaar</p>
+        <p class="question" id="resulttitle"></p>
+        <p id="resulttext" class="note"></p>
+        <div id="mistakewrap" hidden>
+          <p class="eyebrow" style="margin-top:10px">Nog even oefenen</p>
+          <ul class="mistakes" id="mistakes"></ul>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" type="button" id="again">Nog een ronde</button>
+          <button class="btn ghost" type="button" id="retry" hidden>Alleen de fouten</button>
+        </div>
+      </section>
+
+      <section class="card" id="learnlist">
+        <div class="row between">
+          <h2>Toetsstof</h2>
+          <label class="pill" style="cursor:pointer"><input type="checkbox" id="shownames" checked style="vertical-align:-2px"> namen op kaart</label>
+        </div>
+        <div class="chips" id="layerchips" role="group" aria-label="Kaartlaag" style="margin-top:10px">
+          <button class="chip" type="button" data-layer="land" aria-pressed="true">Landen &amp; plaatsen</button>
+          <button class="chip" type="button" data-layer="geb" aria-pressed="false">Gebieden &amp; wateren</button>
+        </div>
+        <p class="note" style="margin:8px 0 10px">Nummers en letters zijn die van het werkblad (Samenvatting 652 Azië). Klik op de kaart of in de lijst.</p>
+        <div class="list" id="list"></div>
+      </section>
+
+      <section class="card" id="mastery">
+        <div class="row between">
+          <h2>Hoe ver ben je?</h2>
+          <span class="score" id="masterycount">0 / 52</span>
+        </div>
+        <div class="bar" style="margin-top:8px"><i id="masterybar"></i></div>
+        <p class="note" style="margin:8px 0 0">Iets telt als gekend na twee goede antwoorden op rij. <button type="button" class="chip" id="resetstats" style="font-size:.78rem;padding:2px 8px">Opnieuw beginnen</button></p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>window.ASIA_MAP=/*MAP*/null;</script>
+<script>
+(function(){
+'use strict';
+const M=window.ASIA_MAP;
+const REG={mo:'Midden-Oosten',zuid:'Zuid-Azië',zo:'Zuidoost-Azië',oost:'Oost-Azië',rus:'Rusland'};
+// nummer, ISO-code, naam, hoofdstad, gebied, andere goede antwoorden
+const LANDEN=[
+ [1,'EGY','Egypte','Caïro','mo',['egypt']],
+ [2,'ISR','Israël','Jeruzalem','mo',['israel']],
+ [3,'TUR','Turkije','Ankara','mo',['turkey','turkiye']],
+ [4,'SAU','Saudi-Arabië','Riyad','mo',['saoedi-arabie','saudi arabie','saoedi arabie','saudi-arabie','saudi arabia']],
+ [5,'IRQ','Irak','Bagdad','mo',['iraq']],
+ [6,'IRN','Iran','Teheran','mo',[]],
+ [7,'AFG','Afghanistan','Kabul','zuid',['afganistan']],
+ [8,'PAK','Pakistan','Islamabad','zuid',[]],
+ [9,'IND','India','New Delhi','zuid',[]],
+ [10,'BGD','Bangladesh','Dhaka','zuid',[]],
+ [11,'THA','Thailand','Bangkok','zo',['thailant']],
+ [12,'SGP','Singapore','Singapore','zo',['singapoer']],
+ [13,'IDN','Indonesië','Jakarta','zo',['indonesie','indonesia']],
+ [14,'VNM','Vietnam','Hanoi','zo',['viet nam']],
+ [15,'PHL','Filipijnen','Manilla','zo',['de filipijnen','filippijnen','philippines']],
+ [16,'TWN','Taiwan','Taipei','oost',[]],
+ [17,'CHN','China','Beijing','oost',[]],
+ [18,'KOR','Zuid-Korea','Seoul','oost',['zuid korea','south korea']],
+ [19,'PRK','Noord-Korea','Pyongyang','oost',['noord korea','north korea']],
+ [20,'JPN','Japan','Tokyo','oost',[]],
+ [21,'RUS','Rusland','Moskou','rus',['russia','rusland']],
+];
+// letter, naam, land (ISO), uitleg, andere goede antwoorden
+const PLAATSEN=[
+ ['a','Jeruzalem','ISR','Heilige stad voor joden, christenen en moslims',['jerusalem']],
+ ['b','Ankara','TUR','Hoofdstad van Turkije',[]],
+ ['c','Mekka','SAU','Heiligste stad van de islam',['mecca','mekkah']],
+ ['d','Bagdad','IRQ','Hoofdstad van Irak, aan de rivier de Tigris',['baghdad']],
+ ['e','Teheran','IRN','Hoofdstad van Iran',['tehran']],
+ ['f','Mumbai','IND','Grootste stad en haven van India, aan de westkust',['bombay']],
+ ['g','Delhi','IND','Miljoenenstad in het noorden van India; New Delhi ligt er middenin',[]],
+ ['h','New Delhi','IND','Hoofdstad van India, een stadsdeel van Delhi',['nieuw delhi','newdelhi']],
+ ['i','Kolkata','IND','Grote stad in het oosten van India, in de delta van de Ganges',['calcutta','kalkutta','calcutta']],
+ ['j','Bangkok','THA','Hoofdstad van Thailand',[]],
+ ['k','Jakarta','IDN','Hoofdstad van Indonesië, op Java',['djakarta']],
+ ['l','Xianggang','CHN','Hongkong: wereldstad en haven in het zuiden van China',['hongkong','hong kong','xiang gang']],
+ ['m','Shanghai','CHN','Grootste stad van China, bij de monding van de Chang Jiang',['sjanghai']],
+ ['n','Beijing','CHN','Hoofdstad van China (ook: Peking)',['peking','beijng']],
+ ['o','Seoul','KOR','Hoofdstad van Zuid-Korea',['seoel']],
+ ['p','Tokyo','JPN','Hoofdstad van Japan',['tokio']],
+];
+// letter, id, naam, soort, vorm, andere goede antwoorden, uitleg, lidwoord
+const GEB=[
+ ['A','ME','Midden-Oosten','gebied','area',['midden oosten','middenoosten','het midden-oosten'],'Gebied in het zuidwesten van Azië, met veel woestijn en olie','het '],
+ ['B','SIB','Siberië','gebied','area',['siberie','siberia'],'Enorm, koud gebied in het noorden van Rusland, met lange strenge winters',''],
+ ['C','GOBI','Gobi','gebied','area',['gobiwoestijn','gobi woestijn','de gobi'],'Woestijn in Mongolië en het noorden van China, ’s winters ijskoud','de '],
+ ['D','TIB','Tibet','gebied','area',['hoogland van tibet','tibetaans hoogland'],'Hoogvlakte in China van meer dan 4000 meter hoog: “het dak van de wereld”',''],
+ ['E','HIM','Himalaya','gebied','range',['himalaja','de himalaya','himalayagebergte','himalaya gebergte'],'Hoogste gebergte ter wereld, met de Mount Everest (8849 m)','de '],
+ ['F','JAV','Java','gebied','isle',[],'Eiland van Indonesië met de hoofdstad Jakarta; hier wonen de meeste Indonesiërs',''],
+ ['G','MOL','Molukken','gebied','isles',['de molukken','molukse eilanden','maluku'],'Eilandengroep in het oosten van Indonesië, vroeger de Specerijeneilanden','de '],
+ ['H','SUE','Suezkanaal','water','point',['suez kanaal','suez','kanaal van suez','het suezkanaal'],'Kanaal in Egypte tussen de Middellandse Zee en de Rode Zee','het '],
+ ['I','RED','Rode Zee','water','sea',['rodezee','de rode zee'],'Zee tussen Afrika en het Arabisch Schiereiland','de '],
+ ['J','PER','Perzische Golf','water','sea',['de perzische golf','perzischegolf'],'Zee tussen Saudi-Arabië en Iran, met veel olie in de bodem','de '],
+ ['K','KAS','Kaspische Zee','water','sea',['de kaspische zee','kaspischezee'],'Grootste meer ter wereld, op de grens van Europa en Azië; het water is een beetje zout','de '],
+ ['L','GAN','Ganges','water','river',['de ganges','ganga'],'Heilige rivier in India, stroomt uit in de Golf van Bengalen','de '],
+ ['M','CHA','Chang Jiang','water','river',['changjiang','yangtze','yangtse','jangtsekiang','yangtzekiang','blauwe rivier','de chang jiang'],'Langste rivier van Azië, stroomt door China en mondt uit bij Shanghai','de '],
+ ['N','IND','Indische Oceaan','water','sea',['de indische oceaan','indische zee'],'Oceaan ten zuiden van Azië','de '],
+ ['O','PAC','Grote Oceaan','water','sea',['stille oceaan','de grote oceaan','de stille oceaan','pacifische oceaan'],'Grootste oceaan ter wereld, ten oosten van Azië','de '],
+];
+const ITEMS=[];
+for(const l of LANDEN)ITEMS.push({test:String(l[0]),id:'L-'+l[1],iso:l[1],name:l[2],capital:l[3],region:l[4],type:'land',kind:'country',alias:l[5],info:`Hoofdstad: ${l[3]} · ${REG[l[4]]}`,art:l[1]==='PHL'?'de ':''});
+for(const p of PLAATSEN)ITEMS.push({test:p[0],id:'P-'+p[0],name:p[1],country:p[2],type:'plaats',kind:'city',alias:p[4],info:p[3],xy:M.places[p[0]],art:''});
+for(const g of GEB)ITEMS.push({test:g[0],id:g[1],name:g[2],type:g[3],kind:g[4],alias:g[5],info:g[6],art:g[7]});
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const landByIso=Object.fromEntries(ITEMS.filter(i=>i.type==='land').map(i=>[i.iso,i]));
+for(const p of ITEMS.filter(i=>i.type==='plaats'))p.info+=` (${landByIso[p.country].name})`;
+const TYPE_LABEL={land:'Land',plaats:'Plaats',gebied:'Gebied',water:'Water'};
+const KIND_LABEL={area:'gebied',range:'gebergte',isle:'eiland',isles:'eilanden',point:'kanaal',sea:'zee / oceaan',river:'rivier'};
+const layerOf=t=>t==='land'||t==='plaats'?'land':'geb';
+
+/* ---------- voortgang (per browser) ---------- */
+let stats={};
+try{stats=JSON.parse(localStorage.getItem('azie-stats-v1')||'{}')||{}}catch(e){stats={}}
+function saveStats(){try{localStorage.setItem('azie-stats-v1',JSON.stringify(stats))}catch(e){}}
+function streak(id){return (stats[id]&&stats[id].s)||0}
+function record(id,ok){const s=stats[id]||{s:0,ok:0,no:0};if(ok){s.s=Math.min(s.s+1,5);s.ok++}else{s.s=0;s.no++}stats[id]=s;saveStats();renderMastery();refreshListMarks()}
+function known(id){return streak(id)>=2}
+
+/* ---------- kaart ---------- */
+const svg=document.getElementById('map');
+svg.setAttribute('viewBox',`0 0 ${M.W} ${M.H}`);
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+const $=id=>document.getElementById(id);
+$('cSIBr').setAttribute('x',M.siberiaX);$('cSIBr').setAttribute('width',M.W);$('cSIBr').setAttribute('height',M.H);
+$('cCHNp').setAttribute('d',M.chn);$('cCMp').setAttribute('d',M.chnmng);
+const L={};for(const k of ['sea','ctx','land','geb','mtn','river','isl','pt','lblL','lblG'])L[k]=el('g');
+svg.append(L.sea,L.ctx,L.land,L.geb,L.mtn,L.river,L.isl,L.pt,L.lblL,L.lblG);
+const els={},boxEl={};
+const COARSE=matchMedia('(pointer:coarse)').matches;
+// zeeën (onder het land)
+for(const [id,d] of [['IND',M.ind],['PAC',M.pac],['RED',M.red],['PER',M.pers]]){els[id]=el('path',{d,class:'sea','data-id':id});L.sea.append(els[id])}
+L.ctx.append(el('path',{d:M.ctx,class:'ctx'}));
+// landen: de 21 van de toets in kleur, de rest gedempt
+for(const iso in M.countries){
+  const it=landByIso[iso];
+  const p=el('path',{d:M.countries[iso].d,class:'land'+(it?' '+it.region:' off'),'data-id':it?it.id:'X-'+iso});
+  L.land.append(p);if(it)els[it.id]=p;
+}
+// Singapore is te klein om te zien: een ring eromheen
+{const c=M.countries.SGP.c;L.pt.append(el('circle',{cx:c[0],cy:c[1],r:COARSE?14:9,class:'sring-hit','data-id':'L-SGP'}),el('circle',{cx:c[0],cy:c[1],r:7,class:'sring'}));boxEl['L-SGP']=null}
+// Kaspische Zee ligt tussen het land: bovenop het land tekenen
+els.KAS=el('path',{d:M.casp,class:'sea lake','data-id':'KAS'});L.land.append(els.KAS);
+// gebieden
+els.SIB=el('path',{d:M.rus,class:'geb sib','clip-path':'url(#cSIB)','data-id':'SIB'});
+els.ME=el('path',{d:M.me,class:'geb me','data-id':'ME'});
+els.GOBI=el('path',{d:M.gobi,class:'geb gobi','clip-path':'url(#cCM)','data-id':'GOBI'});
+els.TIB=el('path',{d:M.tibet,class:'geb tib','clip-path':'url(#cCHN)','data-id':'TIB'});
+L.geb.append(els.SIB,els.ME,els.GOBI,els.TIB);
+// Himalaya: driehoekjes langs de boog
+{
+  const pts=M.himalaya,g=el('g',{class:'mtn'});
+  const line='M'+pts.map(p=>p.join(',')).join('L');
+  const hit=el('path',{d:line,class:'mtn-hit','data-id':'HIM'});if(COARSE)hit.style.strokeWidth=22;
+  const tmp=el('path',{d:line});svg.append(tmp);const len=tmp.getTotalLength();
+  for(let i=0,n=12;i<n;i++){const p=tmp.getPointAtLength(len*(i+.5)/n),s=5.5;
+    g.append(el('path',{d:`M${(p.x-s).toFixed(1)},${(p.y+s*.6).toFixed(1)}L${p.x.toFixed(1)},${(p.y-s*.9).toFixed(1)}L${(p.x+s).toFixed(1)},${(p.y+s*.6).toFixed(1)}Z`}))}
+  tmp.remove();L.mtn.append(hit,g);els.HIM=g;boxEl.HIM=hit;
+}
+// rivieren
+for(const [id,d] of [['GAN',M.ganges],['CHA',M.yangtze]]){
+  const hit=el('path',{d,class:'river-hit','data-id':id});if(COARSE)hit.style.strokeWidth=18;
+  els[id]=el('path',{d,class:'river'});L.river.append(hit,els[id]);boxEl[id]=hit;
+}
+// eilanden
+{
+  const hit=el('path',{d:M.java,class:'isl-hit','data-id':'JAV'});if(COARSE)hit.style.strokeWidth=20;
+  els.JAV=el('path',{d:M.java,class:'isl'});L.isl.append(hit,els.JAV);boxEl.JAV=hit;
+  const b=M.molBox,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,rx=(b[2]-b[0])/2+8,ry=(b[3]-b[1])/2+8;
+  const mh=el('ellipse',{cx,cy,rx,ry,class:'isl-hit','data-id':'MOL',style:'stroke-width:0'});
+  els.MOL=el('path',{d:M.mol,class:'isl'});
+  L.isl.append(mh,els.MOL,el('ellipse',{cx,cy,rx,ry,class:'ring'}));boxEl.MOL=mh;
+}
+// Suezkanaal
+{const [x,y]=M.suez;const hit=el('circle',{cx:x,cy:y,r:COARSE?16:10,class:'pt-hit','data-id':'SUE'});
+ els.SUE=el('rect',{x:x-3.4,y:y-3.4,width:6.8,height:6.8,transform:`rotate(45 ${x} ${y})`,class:'pt'});L.pt.append(hit,els.SUE)}
+// plaatsen: het klikvlak is nooit groter dan de halve afstand tot de buurstad (Delhi en New Delhi liggen vlak bij elkaar)
+const PLC=ITEMS.filter(i=>i.type==='plaats');
+for(const p of PLC){
+  const [x,y]=p.xy;let near=99;for(const q of PLC)if(q!==p)near=Math.min(near,Math.hypot(q.xy[0]-x,q.xy[1]-y));
+  const r=Math.max(4,Math.min(COARSE?14:10,near/2));
+  const hit=el('circle',{cx:x,cy:y,r,class:'plc-hit','data-id':p.id});
+  els[p.id]=el('circle',{cx:x,cy:y,r:3.3,class:'plc'});L.pt.append(hit,els[p.id]);
+}
+// labels: landen en plaatsen
+const LFIX={ISR:[-5,6,'end'],SGP:[0,14],BGD:[8,17],VNM:[14,4,'start'],TWN:[9,0,'start'],KOR:[13,4,'start'],PRK:[-4,-4],JPN:[10,-16,'start'],PHL:[16,0,'start'],THA:[-3,-4],EGY:[-8,8],TUR:[-8,7],IRQ:[-4,8],RUS:[0,8],IDN:[0,6]};
+const SMALL=new Set(['ISR','SGP','BGD','TWN','KOR','PRK','THA','VNM']);
+for(const it of ITEMS.filter(i=>i.type==='land')){
+  const c=M.countries[it.iso].c,f=LFIX[it.iso]||[0,0];
+  const t=el('text',{x:c[0]+f[0],y:c[1]+f[1]+3,class:'lbl'+(SMALL.has(it.iso)?' small':'')});
+  if(f[2])t.setAttribute('text-anchor',f[2]);
+  t.textContent=it.test+' '+it.name;L.lblL.append(t);
+}
+const PFIX={a:[5,-1],b:[5,-3],c:[-6,3,'end'],g:[-5,-2,'end'],h:[5,6],o:[-6,-3,'end'],n:[-6,0,'end'],i:[-5,-3,'end'],p:[5,7]};
+for(const p of PLC){
+  const f=PFIX[p.test]||[5,3];
+  const t=el('text',{x:p.xy[0]+f[0],y:p.xy[1]+f[1],class:'lbl plaats'});
+  if(f[2])t.setAttribute('text-anchor',f[2]);
+  t.textContent=p.test+' '+p.name;L.lblL.append(t);
+}
+// labels: gebieden en wateren
+const GFIX={H:[-6,-9,'end'],E:[-18,14],L:[-6,12],M:[8,12]};
+for(const it of ITEMS.filter(i=>i.type==='gebied'||i.type==='water')){
+  const [x,y]=M.lbl[it.test];const f=GFIX[it.test]||[0,0];
+  const t=el('text',{x:x+f[0],y:y+f[1]+3,class:'lbl'+(it.type==='water'?' water':'')});
+  if(f[2])t.setAttribute('text-anchor',f[2]);
+  if(it.id==='RED')t.setAttribute('transform',`rotate(57 ${x} ${y+3})`);
+  t.textContent=it.test+' '+it.name;L.lblG.append(t);
+}
+
+/* ---------- zoomen en slepen ---------- */
+const VB={x:0,y:0,w:M.W,h:M.H};
+function applyVB(){svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);svg.classList.toggle('zoomed',VB.w<M.W-1)}
+function zoomAt(f,cx,cy){const nw=Math.min(M.W,Math.max(M.W/8,VB.w/f)),nh=nw*M.H/M.W;VB.x=cx-(cx-VB.x)*nw/VB.w;VB.y=cy-(cy-VB.y)*nh/VB.h;VB.w=nw;VB.h=nh;clampVB();applyVB()}
+function clampVB(){VB.x=Math.max(-VB.w*.2,Math.min(M.W-VB.w*.8,VB.x));VB.y=Math.max(-VB.h*.2,Math.min(M.H-VB.h*.8,VB.y))}
+function resetZoom(){VB.x=0;VB.y=0;VB.w=M.W;VB.h=M.H;applyVB()}
+function toMap(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+$('zin').onclick=()=>zoomAt(1.6,VB.x+VB.w/2,VB.y+VB.h/2);
+$('zout').onclick=()=>zoomAt(1/1.6,VB.x+VB.w/2,VB.y+VB.h/2);
+$('zreset').onclick=resetZoom;
+svg.addEventListener('wheel',e=>{e.preventDefault();const p=toMap(e);zoomAt(e.deltaY<0?1.25:0.8,p.x,p.y)},{passive:false});
+let drag=null,downTarget=null,suppressClick=false,tapStart=null,ignoreClickUntil=0;
+svg.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  downTarget=e.target.closest('[data-id]');tapStart={x:e.clientX,y:e.clientY};
+  if(VB.w>=M.W-1)return;
+  drag={sx:e.clientX,sy:e.clientY,vx:VB.x,vy:VB.y,moved:false};
+  try{svg.setPointerCapture(e.pointerId)}catch(err){}
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(Math.hypot(dx,dy)>5){drag.moved=true;svg.classList.add('dragging')}
+  if(drag.moved){const s=VB.w/svg.getBoundingClientRect().width;VB.x=drag.vx-dx*s;VB.y=drag.vy-dy*s;clampVB();applyVB()}
+});
+svg.addEventListener('pointerup',e=>{
+  const moved=drag?drag.moved:(tapStart?Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>8:false);
+  if(drag){suppressClick=drag.moved;drag=null;svg.classList.remove('dragging')}
+  // op een touchscherm komt de 'click' niet altijd: de tik hier zelf afhandelen
+  if(e.pointerType!=='mouse'&&tapStart&&!moved){
+    const t=downTarget;downTarget=null;tapStart=null;ignoreClickUntil=Date.now()+800;
+    if(t)onMapClick(t.getAttribute('data-id'));return;
+  }
+  tapStart=null;
+});
+svg.addEventListener('pointercancel',()=>{drag=null;tapStart=null;svg.classList.remove('dragging')});
+svg.addEventListener('click',e=>{
+  if(Date.now()<ignoreClickUntil)return;
+  if(suppressClick){suppressClick=false;return}
+  const t=e.target.closest('[data-id]')||downTarget;downTarget=null;if(t)onMapClick(t.getAttribute('data-id'));
+});
+
+/* ---------- tooltip in leerstand ---------- */
+const tip=$('tip');
+function tipFor(it){tip.innerHTML=`${it.test} · ${it.name}<small>${it.info}</small>`;tip.hidden=false}
+svg.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  if(mode!=='learn'){if(!tip.hidden)tip.hidden=true;return}
+  const t=e.target.closest('[data-id]');
+  if(!t){if(!picked)tip.hidden=true;return}
+  const it=byId[t.getAttribute('data-id')];
+  if(!it){if(!picked){tip.innerHTML='Hoort niet bij de toets';tip.hidden=false}return}
+  tipFor(it);
+});
+svg.addEventListener('pointerleave',()=>{if(!picked)tip.hidden=true});
+
+/* ---------- standen en lagen ---------- */
+let mode='learn',learnLayer='land';
+const mapcard=$('mapcard');
+const setupEl=$('setup'),quizEl=$('quiz'),resultEl=$('result'),learnEl=$('learnlist'),legend=$('legend');
+const LEGEND={
+  land:'<span><i style="background:var(--r-mo)"></i>Midden-Oosten</span><span><i style="background:var(--r-zuid)"></i>Zuid-Azië</span><span><i style="background:var(--r-zo)"></i>Zuidoost-Azië</span><span><i style="background:var(--r-oost)"></i>Oost-Azië</span><span><i style="background:var(--r-rus)"></i>Rusland</span><span><i style="background:var(--land-off)"></i>niet voor de toets</span><span><i class="dot"></i>plaats</span>',
+  geb:'<span><i style="background:#b8385c"></i>gebied (arcering)</span><span><i class="tri"></i>gebergte</span><span><i class="ring"></i>eilanden</span><span><i class="line"></i>rivier</span><span><i class="dia"></i>kanaal</span>'
+};
+function setLayer(layer){
+  mapcard.dataset.layer=layer;
+  if(mode==='learn'){
+    learnLayer=layer;legend.innerHTML=LEGEND[layer];
+    mapcard.dataset.hits=layer==='land'?'land plaats':'geb';
+    $('layerchips').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.layer===layer)));
+  }
+  showLabels();
+}
+function showLabels(){
+  const on=mode==='learn'&&$('shownames').checked,layer=mapcard.dataset.layer;
+  L.lblL.style.display=on&&layer==='land'?'':'none';L.lblG.style.display=on&&layer==='geb'?'':'none';
+}
+$('layerchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;clearMarks();setLayer(b.dataset.layer)});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+function setMode(m){
+  mode=m;endRound();
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===m)));
+  document.querySelector('.main').classList.toggle('quizzing',m!=='learn');
+  mapcard.classList.toggle('learn',m==='learn');
+  legend.hidden=m!=='learn';learnEl.hidden=m!=='learn';setupEl.hidden=m==='learn';
+  if(m==='learn')setLayer(learnLayer);else{mapcard.dataset.hits='';showLabels()}
+  clearMarks();resetZoom();
+  $('qlabel').textContent=m==='point'?'Klik op de kaart':m==='choice'?'Wat licht op?':'Wat licht op? Typ de naam';
+}
+$('shownames').addEventListener('change',showLabels);
+
+/* ---------- leerlijst ---------- */
+const list=$('list');
+function section(title){const h=document.createElement('h3');h.textContent=title;list.append(h)}
+function litem(it,sub){const b=document.createElement('button');b.type='button';b.className='litem';b.dataset.id=it.id;
+  b.innerHTML=`<span class="n">${it.test}</span><span class="m"></span><span>${it.name}</span><small>${sub}</small>`;
+  b.addEventListener('click',()=>pick(it.id));list.append(b)}
+section('Landen (1–21)');ITEMS.filter(i=>i.type==='land').forEach(i=>litem(i,i.capital));
+section('Plaatsen (a–p)');ITEMS.filter(i=>i.type==='plaats').forEach(i=>litem(i,landByIso[i.country].name));
+section('Gebieden (A–G)');ITEMS.filter(i=>i.type==='gebied').forEach(i=>litem(i,KIND_LABEL[i.kind]));
+section('Wateren (H–O)');ITEMS.filter(i=>i.type==='water').forEach(i=>litem(i,KIND_LABEL[i.kind]));
+function refreshListMarks(){list.querySelectorAll('.litem').forEach(b=>{const s=streak(b.dataset.id);b.querySelector('.m').className='m'+(s>=2?' ok':s===1?' half':'')})}
+let picked=null;
+function pick(id){
+  const it=byId[id];
+  if(layerOf(it.type)!==mapcard.dataset.layer)setLayer(layerOf(it.type));
+  if(picked){els[picked].classList.remove('picked');const li=list.querySelector(`[data-id="${picked}"]`);li&&li.classList.remove('picked')}
+  picked=id;els[id].classList.add('picked');
+  const li=list.querySelector(`[data-id="${id}"]`);if(li){li.classList.add('picked');li.scrollIntoView({block:'nearest'})}
+  tipFor(it);focusOn(it);
+}
+
+/* ---------- rondes ---------- */
+let poolKey='alles',count='20';
+$('poolchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;poolKey=b.dataset.pool;$('poolchips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateSetupNote()});
+$('countchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;count=b.dataset.count;$('countchips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+function pool(){
+  if(poolKey==='weak'){const w=ITEMS.filter(i=>!known(i.id));return w.length?w:ITEMS.slice()}
+  if(poolKey==='alles')return ITEMS.slice();
+  return ITEMS.filter(i=>i.type===poolKey);
+}
+function updateSetupNote(){$('setupnote').textContent=poolKey==='weak'?`${ITEMS.filter(i=>!known(i.id)).length} dingen ken je nog niet zeker`:`${pool().length} dingen`}
+updateSetupNote();
+
+let round=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildQueue(items){
+  // wat je nog niet kent komt eerder aan de beurt
+  const bag=items.map(c=>({c,w:1+Math.max(0,3-streak(c.id))}));
+  const n=count==='all'?items.length:Math.min(parseInt(count,10),items.length);
+  const out=[];
+  while(out.length<n&&bag.length){const tot=bag.reduce((s,x)=>s+x.w,0);let r=Math.random()*tot,k=0;while(r>bag[k].w){r-=bag[k].w;k++}out.push(bag[k].c);bag.splice(k,1)}
+  return out;
+}
+function startRound(items){
+  round={queue:buildQueue(items),i:0,correct:0,wrong:[],cur:null,tries:0,answered:false};
+  setupEl.hidden=true;resultEl.hidden=true;quizEl.hidden=false;nextQuestion();
+}
+$('start').addEventListener('click',()=>startRound(pool()));
+$('again').addEventListener('click',()=>{resultEl.hidden=true;setupEl.hidden=false;clearMarks();updateSetupNote()});
+$('retry').addEventListener('click',()=>{const w=round.wrong.slice();count='all';startRound(w)});
+$('stop').addEventListener('click',()=>finishRound());
+$('skip').addEventListener('click',()=>{if(round&&!round.answered)resolve(false,null,true)});
+$('next').addEventListener('click',nextQuestion);
+function endRound(){round=null;quizEl.hidden=true;resultEl.hidden=true;clearMarks()}
+function clearMarks(){
+  for(const id in els)els[id].classList.remove('target','good','bad','picked');
+  picked=null;tip.hidden=true;$('feedback').className='feedback';$('feedback').textContent='';
+}
+const HINT={country:'Klik op het land.',city:'Klik op de rode stip.',area:'Klik op het gebied.',range:'Klik op het gebergte.',isle:'Klik op het eiland.',isles:'Klik op de eilandengroep.',point:'Klik op het blauwe ruitje.',sea:'Klik op het water.',river:'Klik op de rivier.'};
+const WHAT={country:'land',city:'punt',area:'gebied',range:'gebergte',isle:'eiland',isles:'eilandengroep',point:'ruitje',sea:'water',river:'rivier'};
+function nextQuestion(){
+  if(!round)return;
+  if(round.i>=round.queue.length){finishRound();return}
+  clearMarks();
+  const c=round.cur=round.queue[round.i];round.tries=0;round.answered=false;
+  setLayer(layerOf(c.type));
+  mapcard.dataset.hits=mode==='point'?(c.type==='land'?'land':c.type==='plaats'?'plaats':'geb'):'';
+  $('next').hidden=true;$('skip').hidden=false;
+  $('progress').textContent=`Vraag ${round.i+1} van ${round.queue.length}`;
+  $('roundbar').style.width=(round.i/round.queue.length*100)+'%';
+  $('score').textContent=`${round.correct} goed`;
+  $('qkind').textContent=TYPE_LABEL[c.type];
+  $('opts').hidden=mode!=='choice';$('typeform').hidden=mode!=='type';
+  if(mode==='point'){
+    resetZoom();
+    $('qtext').innerHTML=`${c.name}<span class="hint">${HINT[c.kind]} Je hebt 2 kansen.</span>`;
+  }else{
+    els[c.id].classList.add('target');
+    $('qtext').innerHTML=`<span class="hint" style="margin:0">${c.iso==='SGP'?'Het oplichtende landje (in de ring)':'Het oplichtende '+WHAT[c.kind]}</span>`;
+    focusOn(c);
+    if(mode==='choice'){
+      let pool=ITEMS.filter(x=>x.type===c.type&&x.id!==c.id);
+      if(c.type==='land'){const same=shuffle(pool.filter(x=>x.region===c.region)).slice(0,2);pool=[...same,...shuffle(pool.filter(x=>!same.includes(x)))]}
+      else if(c.type==='plaats'){const same=shuffle(pool.filter(x=>x.country===c.country)).slice(0,2);pool=[...same,...shuffle(pool.filter(x=>!same.includes(x)))]}
+      else pool=shuffle(pool);
+      const opts=[c,...pool.slice(0,3)];
+      $('opts').innerHTML='';
+      for(const o of shuffle(opts)){const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o.name;b.dataset.id=o.id;b.addEventListener('click',()=>answerChoice(o.id,b));$('opts').append(b)}
+    }else{$('typein').value='';$('typein').disabled=false;setTimeout(()=>$('typein').focus(),50)}
+  }
+}
+// zoom in op iets kleins, anders is het niet te zien
+function focusOn(it){
+  if(it.kind==='sea'&&it.id!=='PER'){resetZoom();return}
+  let b;
+  if(it.type==='land'){const q=M.countries[it.iso].b;b={x:q[0],y:q[1],width:q[2]-q[0],height:q[3]-q[1]}}
+  else if(it.type==='plaats'){b={x:it.xy[0]-4,y:it.xy[1]-4,width:8,height:8}}
+  else b=(boxEl[it.id]||els[it.id]).getBBox();
+  if(Math.max(b.width,b.height)<45){const cx=b.x+b.width/2,cy=b.y+b.height/2;VB.w=M.W/3;VB.h=M.H/3;VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB();applyVB()}
+  else if(VB.w<M.W*.8)resetZoom();
+}
+function onMapClick(id){
+  const it=byId[id];
+  if(mode==='learn'){if(!it){tip.innerHTML='Dit land hoort niet bij de toets';tip.hidden=false;return}pick(id);return}
+  if(!round||round.answered||mode!=='point')return;
+  const c=round.cur;
+  if(id===c.id){resolve(true,id);return}
+  round.tries++;
+  if(els[id])els[id].classList.add('bad');
+  const msg=it?`Nee, dat is ${it.art}${it.name}.`:'Nee, dat land hoort niet bij de toets.';
+  if(round.tries>=2)resolve(false,it?id:null);else fb('bad',msg,'Nog één kans!');
+}
+function answerChoice(id,btn){
+  if(!round||round.answered)return;
+  const ok=id===round.cur.id;
+  $('opts').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.id===round.cur.id)b.classList.add('good')});
+  if(!ok)btn.classList.add('bad');
+  resolve(ok,null);
+}
+$('typeform').addEventListener('submit',e=>{
+  e.preventDefault();if(!round||round.answered)return;
+  const v=$('typein').value.trim();if(!v)return;
+  if(matches(v,round.cur))resolve(true,null);
+  else{round.tries++;if(round.tries>=2)resolve(false,null);else fb('bad',`"${v}" is het niet.`,'Nog één kans! Let op de spelling.')}
+});
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'`.]/g,'').replace(/[-_/]+/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function matches(input,c){
+  const v=norm(input);if(!v)return false;
+  const cands=[c.name,...c.alias].map(norm);
+  if(cands.includes(v))return true;
+  // Delhi en New Delhi niet door elkaar laten goedkeuren via de typfoutmarge
+  if(c.id==='P-g'&&/new|nieuw/.test(v))return false;
+  const tol=v.length>=10?2:v.length>=5?1:0; // kleine typfout mag
+  return cands.some(k=>lev(v,k)<=tol);
+}
+function fb(kind,text,sub){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=text+(sub?`<small>${sub}</small>`:'')}
+function resolve(ok,clickedId,skipped){
+  if(!round||round.answered)return;
+  round.answered=true;const c=round.cur;
+  for(const id in els)els[id].classList.remove('target');
+  els[c.id].classList.add('good');
+  if(clickedId&&clickedId!==c.id&&els[clickedId])els[clickedId].classList.add('bad');
+  if(mode==='point')focusOn(c);
+  if(ok){round.correct++;fb('good',`Goed! ${c.test} · ${c.name}`,c.info)}
+  else{round.wrong.push(c);fb('bad',skipped?`Dit is ${c.name}.`:`Helaas. Dit is ${c.name}.`,c.info)}
+  record(c.id,ok);
+  $('score').textContent=`${round.correct} goed`;$('typein').disabled=true;
+  round.i++;$('next').hidden=false;$('skip').hidden=true;
+  $('next').textContent=round.i>=round.queue.length?'Bekijk je score':'Volgende';$('next').focus();
+}
+function finishRound(){
+  if(!round)return;
+  quizEl.hidden=true;resultEl.hidden=false;clearMarks();resetZoom();
+  const n=round.i,ok=round.correct,pct=n?Math.round(ok/n*100):0;
+  $('resulttitle').textContent=pct===100&&n>0?'Alles goed! 🎉':pct>=80?'Bijna foutloos!':pct>=50?'Lekker bezig':'Goed geprobeerd';
+  $('resulttext').textContent=n?`${ok} van de ${n} goed (${pct}%).`:'Je hebt nog geen vraag beantwoord.';
+  if(round.wrong.length){$('mistakewrap').hidden=false;$('mistakes').innerHTML=round.wrong.map(c=>`<li>${c.test} · ${c.name}</li>`).join('');$('retry').hidden=false}
+  else{$('mistakewrap').hidden=true;$('retry').hidden=true}
+  // fouten op de kaart tonen: de laag van de eerste fout
+  if(round.wrong.length)setLayer(layerOf(round.wrong[0].type));
+  for(const c of round.wrong)els[c.id].classList.add('bad');
+}
+
+/* ---------- voortgang ---------- */
+function renderMastery(){const k=ITEMS.filter(i=>known(i.id)).length;$('masterycount').textContent=`${k} / ${ITEMS.length}`;$('masterybar').style.width=(k/ITEMS.length*100)+'%'}
+$('resetstats').addEventListener('click',()=>{
+  const b=$('resetstats');
+  if(b.dataset.arm){stats={};saveStats();renderMastery();refreshListMarks();updateSetupNote();b.textContent='Opnieuw beginnen';delete b.dataset.arm}
+  else{b.dataset.arm='1';b.textContent='Zeker weten? Klik nog eens';setTimeout(()=>{if(b.dataset.arm){b.textContent='Opnieuw beginnen';delete b.dataset.arm}},4000)}
+});
+renderMastery();refreshListMarks();setMode('learn');
+})();
+</script>
+</body>
+</html>
